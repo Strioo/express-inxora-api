@@ -1,0 +1,88 @@
+# ================================
+# Studio Portfolio Backend
+# Production-Ready .gitignore
+# ================================
+
+# ===== Dependencies =====
+node_modules/
+.pnp/
+.pnp.js
+
+# ===== Build Output =====
+dist/
+build/
+*.tsbuildinfo
+
+# ===== Environment Files =====
+# NEVER commit .env files with secrets!
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+
+# Keep example for documentation
+!.env.example
+
+# ===== Uploads =====
+# Keep folder structure, ignore uploaded files
+uploads/thumbnails/*
+uploads/portfolio/*
+!uploads/thumbnails/.gitkeep
+!uploads/portfolio/.gitkeep
+
+# ===== IDE & Editors =====
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# ===== OS Files =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ===== Logs =====
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# ===== Testing =====
+coverage/
+.nyc_output/
+*.lcov
+
+# ===== Prisma =====
+prisma/*.db
+prisma/*.db-journal
+prisma/migrations/.migration_lock.toml
+
+# ===== Temporary Files =====
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.cache
+
+# ===== Debug =====
+.debug/
+*.pid
+*.seed
+*.pid.lock
+
+# ===== Optional: Postman (uncomment if you don't want to share) =====
+# postman/

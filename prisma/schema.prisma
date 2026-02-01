@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  email     String   @unique @db.VarChar(255)
+  password  String   @db.VarChar(255)
+  name      String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+model Portfolio {
+  id               String           @id @default(uuid()) @db.VarChar(36)
+  title            String           @db.VarChar(255)
+  slug             String           @unique @db.VarChar(255)
+  shortDescription String           @map("short_description") @db.VarChar(500)
+  longDescription  String           @map("long_description") @db.Text
+  thumbnailPath    String           @map("thumbnail_path") @db.VarChar(500)
+  portfolioUrl     String           @map("portfolio_url") @db.VarChar(500)
+  images           PortfolioImage[]
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  @@map("portfolios")
+}
+
+model PortfolioImage {
+  id          String @id @default(uuid()) @db.VarChar(36)
+  portfolioId String @map("portfolio_id") @db.VarChar(36)
+  imagePath   String @map("image_path") @db.VarChar(500)
+  order       Int    @default(0)
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId])
+  @@map("portfolio_images")
+}

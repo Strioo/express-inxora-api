@@ -1,0 +1,519 @@
+{
+  "info": {
+    "name": "Studio Portfolio API",
+    "description": "API collection untuk testing Studio Portfolio Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('Token saved successfully!');",
+                  "}",
+                  "",
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has token', function () {",
+                  "    pm.expect(jsonData.data).to.have.property('token');",
+                  "});",
+                  "",
+                  "pm.test('Response has admin data', function () {",
+                  "    pm.expect(jsonData.data).to.have.property('admin');",
+                  "    pm.expect(jsonData.data.admin).to.have.property('email');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@studio.com\",\n    \"password\": \"Admin@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login sebagai admin untuk mendapatkan JWT token"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile (Me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has admin profile', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('email');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Get profil admin yang sedang login"
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('Token refreshed!');",
+                  "}",
+                  "",
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"]
+            },
+            "description": "Refresh JWT token"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Portfolio (Public)",
+      "item": [
+        {
+          "name": "Get All Portfolios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has data array', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Response has pagination meta', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.meta).to.have.property('page');",
+                  "    pm.expect(jsonData.meta).to.have.property('total');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portfolios?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["portfolios"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get semua portfolio dengan pagination (PUBLIC)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Portfolio by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 404', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portfolios/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["portfolios", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "your-portfolio-uuid-here",
+                  "description": "Portfolio UUID"
+                }
+              ]
+            },
+            "description": "Get portfolio berdasarkan ID (PUBLIC)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Portfolio by Slug",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 404', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/portfolios/slug/:slug",
+              "host": ["{{baseUrl}}"],
+              "path": ["portfolios", "slug", ":slug"],
+              "variable": [
+                {
+                  "key": "slug",
+                  "value": "my-awesome-project",
+                  "description": "Portfolio slug (kebab-case)"
+                }
+              ]
+            },
+            "description": "Get portfolio berdasarkan slug (PUBLIC)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Portfolio (Admin)",
+      "item": [
+        {
+          "name": "Create Portfolio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Portfolio created successfully', function () {",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.data).to.have.property('id');",
+                  "    pm.expect(jsonData.data).to.have.property('slug');",
+                  "});",
+                  "",
+                  "// Save portfolio ID for later use",
+                  "if (jsonData.data && jsonData.data.id) {",
+                  "    pm.collectionVariables.set('portfolioId', jsonData.data.id);",
+                  "    pm.collectionVariables.set('portfolioSlug', jsonData.data.slug);",
+                  "    console.log('Portfolio ID saved:', jsonData.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "My Awesome Project",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "my-awesome-project",
+                  "type": "text"
+                },
+                {
+                  "key": "shortDescription",
+                  "value": "A brief description of this amazing project",
+                  "type": "text"
+                },
+                {
+                  "key": "longDescription",
+                  "value": "This is a detailed description of the project. It includes all the features, technologies used, and the challenges we faced during development. The project was built using modern technologies and best practices.",
+                  "type": "text"
+                },
+                {
+                  "key": "portfolioUrl",
+                  "value": "https://example.com/project",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": "",
+                  "description": "Single thumbnail image (jpg/png/webp, max 2MB)"
+                },
+                {
+                  "key": "portfolioImages",
+                  "type": "file",
+                  "src": "",
+                  "description": "Portfolio images (jpg/png/webp, max 5MB each)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/portfolios",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "portfolios"]
+            },
+            "description": "Create portfolio baru dengan thumbnail dan images (ADMIN ONLY)\n\n**Catatan:**\n- `thumbnail`: Single file (wajib)\n- `portfolioImages`: Multiple files (minimal 1)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Portfolio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Portfolio updated successfully', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Updated Project Title",
+                  "type": "text"
+                },
+                {
+                  "key": "shortDescription",
+                  "value": "Updated short description",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": "",
+                  "description": "New thumbnail (optional)",
+                  "disabled": true
+                },
+                {
+                  "key": "portfolioImages",
+                  "type": "file",
+                  "src": "",
+                  "description": "New portfolio images (optional - will replace all existing)",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/portfolios/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "portfolios", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{portfolioId}}",
+                  "description": "Portfolio UUID"
+                }
+              ]
+            },
+            "description": "Update portfolio (ADMIN ONLY)\n\n**Catatan:**\n- Semua field optional\n- Jika upload `portfolioImages` baru, akan mengganti semua images lama"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Portfolio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/portfolios/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "portfolios", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{portfolioId}}",
+                  "description": "Portfolio UUID"
+                }
+              ]
+            },
+            "description": "Delete portfolio beserta semua images (ADMIN ONLY)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Server Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Server is running', function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.be.true;",
+                  "    pm.expect(jsonData.message).to.equal('Server is running');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "3000",
+              "path": ["health"]
+            },
+            "description": "Check apakah server berjalan"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
